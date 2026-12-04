@@ -39,6 +39,14 @@ services:
       minio:
         condition: service_healthy
     restart: unless-stopped
+    # Least privilege (2026-12-04): no root, read-only filesystem, no
+    # capabilities. The app writes no files; uploads spool to /tmp.
+    user: "65534:65534"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 
   message-worker:
     build: .
@@ -52,6 +60,14 @@ services:
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+    # Least privilege (2026-12-04): no root, read-only filesystem, no
+    # capabilities. The app writes no files; uploads spool to /tmp.
+    user: "65534:65534"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 
   reply-worker:
     build: .
@@ -65,6 +81,14 @@ services:
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+    # Least privilege (2026-12-04): no root, read-only filesystem, no
+    # capabilities. The app writes no files; uploads spool to /tmp.
+    user: "65534:65534"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 
   dlq-worker:
     build: .
@@ -76,6 +100,14 @@ services:
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+    # Least privilege (2026-12-04): no root, read-only filesystem, no
+    # capabilities. The app writes no files; uploads spool to /tmp.
+    user: "65534:65534"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 
   # ─── Admin Frontend ────────────────────────────────────────────────────────
   admin-frontend:
@@ -87,6 +119,15 @@ services:
     depends_on:
       - api
     restart: unless-stopped
+    # Least privilege (2026-12-04): nobody (shares no uid with a host account),
+    # read-only filesystem, no capabilities. Next.js writes only its cache.
+    user: "65534:65534"
+    read_only: true
+    tmpfs:
+      - /app/.next/cache:uid=65534,gid=65534,mode=0755
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 
   # ─── Frontend ───────────────────────────────────────────────────────────────
   frontend:
@@ -98,6 +139,15 @@ services:
     depends_on:
       - api
     restart: unless-stopped
+    # Least privilege (2026-12-04): nobody (shares no uid with a host account),
+    # read-only filesystem, no capabilities. Next.js writes only its cache.
+    user: "65534:65534"
+    read_only: true
+    tmpfs:
+      - /app/.next/cache:uid=65534,gid=65534,mode=0755
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 
   # ─── Object Storage ────────────────────────────────────────────────────────
   minio:
