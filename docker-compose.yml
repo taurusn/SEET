@@ -16,9 +16,13 @@ services:
     restart: unless-stopped
 
   # ─── Cloudflare Tunnel ──────────────────────────────────────────────────────
+  # The token is read from a root-only file (2026-12-05), so it is not on the
+  # command line, in `docker inspect` or in the api's environment.
   tunnel:
     image: cloudflare/cloudflared:latest
-    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    command: tunnel --no-autoupdate run --token-file /run/secrets/tunnel_token
+    secrets:
+      - tunnel_token
     depends_on:
       - nginx
     restart: unless-stopped
@@ -192,11 +196,12 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+    # requirepass comes from a root-only config file (2026-12-05), not the
+    # command line; the other settings stay visible here.
     command: >
-      redis-server
+      redis-server /run/secrets/redis_auth
       --bind 0.0.0.0
       --protected-mode yes
-      --requirepass ${REDIS_PASSWORD}
       --rename-command CONFIG ""
       --rename-command REPLICAOF ""
       --rename-command SLAVEOF ""
@@ -208,8 +213,10 @@ services:
       - "6379"
     volumes:
       - redis_data:/data
+    secrets:
+      - redis_auth
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "--no-auth-warning", "ping"]
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$(sed -n 's/^requirepass //p' /run/secrets/redis_auth) redis-cli ping | grep -q PONG"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -273,6 +280,15 @@ services:
       WOODPECKER_MAX_WORKFLOWS: 1
       DOCKER_API_VERSION: "1.44"
     restart: unless-stopped
+
+# Secrets that must not appear on command lines or in `docker inspect`.
+# Files live outside the repo in a root-only directory (mode 700); each file is
+# root-owned, group = the container's user, mode 440. See RUNBOOK.md.
+secrets:
+  tunnel_token:
+    file: ${SEET_SECRETS_DIR:-/etc/seet/secrets}/tunnel_token
+  redis_auth:
+    file: ${SEET_SECRETS_DIR:-/etc/seet/secrets}/redis_auth.conf
 
 volumes:
   postgres_data:

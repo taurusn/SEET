@@ -39,7 +39,7 @@ docker compose -p seet logs tunnel --tail 20
 ```
 
 Production runs behind a **Cloudflare named tunnel** at `https://seet.cloud`,
-wired via `CLOUDFLARE_TUNNEL_TOKEN` in `.env` (see `docker-compose.yml`
+wired via the token file `/etc/seet/secrets/tunnel_token` (see `docker-compose.yml`
 service `tunnel`). The hostname is stable across restarts, so Meta webhook
 subscriptions don't need re-pointing.
 
@@ -315,7 +315,7 @@ Woodpecker needs a GitHub OAuth app for authentication. The agent mounts the Doc
 
 3. **401 handling in frontends**: The `api.ts` clients must NOT do `window.location.href` redirects on 401. They just `throw new Error("Unauthorized")`. The auth context `.catch()` handles cleanup, and the dashboard layout handles redirect to login. Doing a hard redirect in api.ts causes loops because it fires before the auth context can clear localStorage.
 
-4. **Tunnel is a Cloudflare named tunnel at seet.cloud**: runs via `CLOUDFLARE_TUNNEL_TOKEN`, stable across restarts. Meta webhook subscriptions should always point at `https://seet.cloud/webhook/instagram` and `https://seet.cloud/webhook/whatsapp`.
+4. **Tunnel is a Cloudflare named tunnel at seet.cloud**: runs from the token in `/etc/seet/secrets/tunnel_token`, stable across restarts. Meta webhook subscriptions should always point at `https://seet.cloud/webhook/instagram` and `https://seet.cloud/webhook/whatsapp`.
 
 5. **Password handling**: Admin passwords are `.strip()`-ed before bcrypt hash/compare. This prevents login failures from trailing whitespace (common on mobile).
 
