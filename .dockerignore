@@ -1,0 +1,8 @@
+# Keep secrets and local state out of the API/worker images (incident 2026-12-02:
+# the images had baked a copy of .env at /app/.env).
+.env
+.env.*
+!.env.example
+.git
+**/node_modules
+**/.next
