@@ -122,6 +122,7 @@ services:
   # ─── Infrastructure ─────────────────────────────────────────────────────────
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-cafe_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cafe_pass}
@@ -140,6 +141,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
     command: >
       redis-server
       --bind 0.0.0.0
@@ -164,6 +166,7 @@ services:
 
   rabbitmq:
     image: rabbitmq:3-management-alpine
+    restart: unless-stopped
     expose:
       - "5672"
       - "15672"
